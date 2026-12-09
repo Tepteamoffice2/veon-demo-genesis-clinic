@@ -1,0 +1,85 @@
+/* Hallmark · shape: wall-and-rows · genre: modern-minimal · theme: custom · job: book · idea: "the rose wall behind every Genesis portrait becomes the page: you meet the doctors, not a catalogue" · vibe: "warm, direct, clinical, personal, rose and plum"
+ * paper: #FBF3F1 · field: #E8BDBB · accent: #7A2F67 · display: Geologica · body: Literata · hero: founder portrait standing in a full rose field, bottom-weighted head left, book + phone · nav: brand-disc + anchors + phone + book · footer: one-line light footer, contacts and future links · imagery: client photos · signature: doctors standing on the same rose wall as the page
+ * axes: light/grotesk-heavy/chromatic-magenta · posture: committed · contrast: pass · fold: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H5 E4 S5 R4 V4 · weakest: E, portrait backdrops differ slightly in tone; one shared tone correction toward --color-field and a clean rectangular photo edge instead of cutting the backdrop out */
+/* Hallmark · waive 59 · 10 sections at 1440 (9 + footer) · order and count fixed by ux/demo-home.md §5 and the approved concept (veon-concept sections); every block carries client facts the book job needs, none added for count */
+/* Line 1 of this file is the Hallmark stamp (docs/process/hallmark.md), filled from design/concept.md. */
+/* Client design tokens from design/concept.md (veon-concept: colors, fonts; «Дизайн-система для FULL»). */
+:root {
+  /* Colour roles */
+  --color-bg: #FBF3F1;          /* paper: reading surfaces */
+  --color-field: #E8BDBB;       /* the rose wall: where people are */
+  --color-text: #2A1525;        /* plum ink */
+  --color-muted: #5E4254;       /* captions, meta (4.5:1+ on paper and field) */
+  --color-accent: #7A2F67;      /* primary action, active item, links */
+  --color-accent-hover: #65234F;/* one step darker for hover */
+  --color-accent-ink: #FFF6F7;  /* text on accent */
+  --color-deep: #3B1A33;        /* the one dark band (problema) */
+  --color-deep-text: #F6E9EE;
+  --color-deep-muted: #D9BFD0;
+  --color-brand: #A8689A;       /* only behind the logo emblem */
+  --color-rule: #E3CFCF;        /* hairlines on paper */
+  --color-rule-field: #CF9EA0;  /* hairlines on the rose field */
+  --color-rule-deep: #5A3450;   /* hairlines on deep */
+  --color-focus: var(--color-text);
+  --color-focus-deep: var(--color-field);
+
+  /* Type */
+  --font-display: "Geologica", system-ui, sans-serif;
+  --font-body: "Literata", Georgia, serif;
+  --weight-regular: 400;
+  --weight-bold: 600;
+  --text-meta: 0.875rem;                                   /* 14 */
+  --text-ui: 1rem;                                         /* 16 */
+  --text-body: 1.0625rem;                                  /* 17 */
+  --text-lead: clamp(1.125rem, 1.05rem + 0.35vw, 1.3125rem); /* 18–21 */
+  --text-phrase: clamp(1.375rem, 1.05rem + 1.1vw, 2rem);     /* 22–32 */
+  --text-title: clamp(1.625rem, 1.15rem + 1.6vw, 2.5rem);    /* 26–40 */
+  --text-section: clamp(2rem, 1.3rem + 2.6vw, 3.5rem);       /* 32–56 */
+  --text-display: clamp(2.625rem, 1.4rem + 4.6vw, 5.25rem);  /* 42–84 */
+  --text-price: clamp(1.75rem, 1.3rem + 1.5vw, 2.75rem);     /* 28–44 */
+  --tracking-head: -0.02em;
+  --leading-head: 1.04;
+  --leading-body: 1.6;
+
+  /* Space (4/8 scale) */
+  --space-2xs: 4px;
+  --space-xs: 8px;
+  --space-sm: 12px;
+  --space-md: 16px;
+  --space-lg: 24px;
+  --space-xl: 40px;
+  --space-2xl: 64px;
+  --space-3xl: 96px;
+  --space-4xl: 144px;
+  --section-gap: clamp(64px, 3rem + 6vw, 144px);
+  --section-gap-wide: clamp(80px, 3.5rem + 7vw, 160px);
+  --space: clamp(16px, 5vw, 96px);   /* outer page margins */
+  --gutter: 16px;
+  --container: 1360px;
+
+  /* Shape */
+  --radius: 10px;
+  --radius-photo: 4px;
+  --rule: 1px;
+  --control-h: 48px;
+  --control-h-sm: 40px;
+  --header-h: 64px;
+
+  /* Motion */
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --ease-in: cubic-bezier(.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-exit: 160ms;
+  --dur: 600ms;
+
+  /* Layers */
+  --z-sticky: 200;
+  --z-nav: 300;
+  --z-tooltip: 600;
+}
+@media (min-width: 60rem) {
+  :root { --gutter: 24px; --header-h: 72px; }
+}

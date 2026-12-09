@@ -1,0 +1,52 @@
+---
+// Verbatim reviews from «Mówią o nas» on the client's homepage, with a marked Ukrainian translation. No counts, no ratings.
+import Section from "./Section.astro";
+import { reviews, contacts } from "../data/clinic";
+const [lead, ...rest] = reviews;
+---
+<Section id="vidguky" class="reviews surface-paper">
+  <div class="container">
+    <h2 class="visually-hidden">Відгуки пацієнток</h2>
+    <figure class="lead-quote">
+      <blockquote>
+        <p class="q">«{lead.uk}»</p>
+        <p class="orig" lang="pl">Оригінал: «{lead.pl}»</p>
+      </blockquote>
+      <figcaption>{lead.author}<span class="tr">, переклад з польської</span></figcaption>
+    </figure>
+    <div class="row">
+      {rest.map((r) => (
+        <figure class="small">
+          <blockquote>
+            <p class="q-s">«{r.uk}»</p>
+            <p class="orig" lang="pl">«{r.pl}»</p>
+          </blockquote>
+          <figcaption>{r.author}<span class="tr">, переклад</span></figcaption>
+        </figure>
+      ))}
+    </div>
+    <p class="more"><a class="link" href={contacts.booking} target="_blank" rel="noopener" aria-label="Відгуки на ZnanyLekarz (відкриється в новій вкладці)">Відгуки на ZnanyLekarz</a></p>
+  </div>
+</Section>
+
+<style>
+  .reviews { padding-block: var(--space-2xl) var(--section-gap); }
+  figure { margin: 0; }
+  blockquote { margin: 0; }
+  .lead-quote { display: grid; gap: var(--space-lg); padding-top: var(--space-xl); border-top: var(--rule) solid var(--color-rule); }
+  .q { font-size: var(--text-phrase); line-height: 1.35; max-width: 34ch; text-indent: -0.45em; }
+  .orig { margin-top: var(--space-md); font-size: var(--text-ui); color: var(--color-muted); max-width: 70ch; }
+  figcaption { font-family: var(--font-display); font-weight: var(--weight-bold); }
+  .tr { font-weight: var(--weight-regular); color: var(--color-muted); font-size: var(--text-meta); }
+  .row { display: grid; gap: var(--space-xl); margin-top: var(--space-2xl); }
+  .small { display: grid; gap: var(--space-md); align-content: space-between; padding-top: var(--space-lg); border-top: var(--rule) solid var(--color-rule); }
+  .q-s { font-size: var(--text-lead); line-height: 1.45; text-indent: -0.45em; }
+  .more { margin-top: var(--space-xl); }
+  .more .link { min-height: 44px; display: inline-flex; align-items: center; }
+  @media (min-width: 60rem) {
+    .lead-quote { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .lead-quote blockquote { grid-column: 1 / 10; }
+    .lead-quote figcaption { grid-column: 10 / 13; align-self: end; }
+    .row { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--gutter); }
+  }
+</style>

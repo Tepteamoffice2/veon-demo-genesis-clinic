@@ -1,0 +1,102 @@
+---
+// First screen: the rose field, founder portrait standing at the bottom edge, head bottom-left, book + phone.
+import { Picture } from "astro:assets";
+import Icon from "./Icon.astro";
+import portrait from "../assets/img/hero-marta-wojcik.webp";
+import { contacts } from "../data/clinic";
+
+const H1 = "Жіноча клініка в Кракові, де ти не одна з багатьох";
+---
+<section id="hero" class="hero surface-field" data-rec="R-002,R-003,R-012,SEO-R001,SEO-R006">
+  <div class="container hero-grid">
+    <div class="hero-text">
+      <h1 class="settle" style="--i:0">{H1}</h1>
+      <p class="lead settle" style="--i:1">Гінекологія, естетична гінекологія та естетична медицина в одному місці. Кожен лікар консультує також онлайн.</p>
+      <div class="hero-actions settle" style="--i:2">
+        <a class="btn btn--primary" href={contacts.booking} target="_blank" rel="noopener" aria-label="Записатися онлайн на ZnanyLekarz (відкриється в новій вкладці)" data-rec="R-003,S-R005,M-R003">Записатися онлайн</a>
+        <a class="btn btn--secondary hero-call" href={contacts.phoneHref} data-rec="R-001,G-R001,M-R003">
+          <Icon name="phone" size={18} />
+          <span>{contacts.phoneDisplay}</span>
+        </a>
+      </div>
+      <p class="hero-where settle" style="--i:3">вул. Długa 24, вхід через Pasaż Długa 24, район Stary Kleparz</p>
+    </div>
+    <figure class="hero-photo">
+      <Picture
+        src={portrait}
+        formats={["avif"]} fallbackFormat="webp"
+        widths={[480, 720, 960, 1080]}
+        sizes="(min-width: 60rem) 40vw, 100vw"
+        alt="lek. Marta Wójcik, засновниця клініки, гінекологиня та лікарка естетичної медицини"
+        loading="eager"
+        fetchpriority="high"
+        decoding="async"
+        data-rec="R-012,R-016"
+      />
+      <figcaption class="meta">lek. Marta Wójcik, засновниця клініки</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; }
+  .hero-grid {
+    display: grid; grid-template-columns: minmax(0, 1fr);
+    row-gap: var(--space-lg);
+    padding-top: var(--space-lg);
+  }
+  .hero-text { display: grid; gap: var(--space-md); align-content: end; }
+  h1 { font-size: var(--text-display); max-width: 16ch; text-wrap: balance; }
+  .lead { max-width: 40ch; }
+  .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+  .hero-actions .btn { flex: 1 1 100%; }
+  .hero-where { font-family: var(--font-display); font-size: var(--text-meta); color: var(--color-muted); }
+
+  /* The portrait stands in the field: no frame, no radius; its edges dissolve into --color-field through a mask. */
+  .hero-photo { margin: 0; display: grid; gap: var(--space-xs); }
+  .hero-photo :global(img) {
+    width: 100%; height: auto; aspect-ratio: 3 / 2;
+    object-fit: cover; object-position: 50% 12%;
+    -webkit-mask-image: linear-gradient(to right, transparent, var(--color-text) 14%, var(--color-text) 86%, transparent);
+    mask-image: linear-gradient(to right, transparent, var(--color-text) 14%, var(--color-text) 86%, transparent);
+  }
+  .hero-photo figcaption { color: var(--color-muted); padding-bottom: var(--space-md); }
+
+  @media (min-width: 30rem) {
+    .hero-actions .btn { flex: 0 0 auto; }
+  }
+  @media (min-width: 60rem) {
+    .hero-grid {
+      grid-template-columns: repeat(12, minmax(0, 1fr));
+      column-gap: var(--gutter);
+      min-height: calc(100svh - var(--header-h));
+      padding-top: 0;
+    }
+    .hero-text { grid-column: 1 / 7; align-self: end; gap: var(--space-lg); padding-bottom: var(--space-3xl); padding-top: var(--space-xl); }
+    .hero-photo { grid-column: 7 / 12; align-self: end; position: relative; display: flex; justify-content: center; }
+    .hero-photo :global(img) {
+      aspect-ratio: 2 / 3; width: auto;
+      height: calc(100svh - var(--header-h));
+      max-height: 1000px; max-width: 100%;
+      object-fit: cover; object-position: 50% 0;
+      -webkit-mask-image: linear-gradient(to right, transparent, var(--color-text) 18%, var(--color-text) 82%, transparent), linear-gradient(to bottom, transparent, var(--color-text) 22%);
+      -webkit-mask-composite: source-in;
+      mask-image: linear-gradient(to right, transparent, var(--color-text) 18%, var(--color-text) 82%, transparent), linear-gradient(to bottom, transparent, var(--color-text) 22%);
+      mask-composite: intersect;
+    }
+    .hero-photo figcaption { position: absolute; right: calc(100% + var(--space-md)); bottom: var(--space-xl); white-space: nowrap; padding: 0; }
+  }
+  @media (min-width: 60rem) and (max-width: 80rem) {
+    .hero-text { grid-column: 1 / 8; }
+    .hero-photo { grid-column: 8 / 13; }
+    .hero-photo figcaption { display: none; }
+  }
+
+  /* Motion 1: the first screen settles. Text is visible by default; under reduced motion nothing moves. */
+  @media (prefers-reduced-motion: no-preference) {
+    .settle { animation: settle var(--dur) var(--ease-out) both; animation-delay: calc(var(--i, 0) * 80ms); }
+    .hero-photo { animation: fade var(--dur) var(--ease-out) both; animation-delay: 120ms; }
+  }
+  @keyframes settle { from { opacity: 0; transform: translateY(8px); } }
+  @keyframes fade { from { opacity: 0; } }
+</style>

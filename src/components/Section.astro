@@ -1,0 +1,10 @@
+---
+// Section shell: id from the veon-concept `sections` list, optional data-rec link to recommendations.
+// Extra attributes (incl. Astro's scoped-style attribute of the parent) pass through to <section>.
+import type { HTMLAttributes } from "astro/types";
+interface Props extends HTMLAttributes<"section"> { id: string; rec?: string; class?: string; label?: string; }
+const { id, rec, class: cls, label, ...rest } = Astro.props;
+---
+<section {...rest} id={id} data-rec={rec} class={cls} aria-label={label}>
+  <slot />
+</section>

@@ -1,0 +1,65 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Hero from "../components/Hero.astro";
+import Napriamy from "../components/Napriamy.astro";
+import Problema from "../components/Problema.astro";
+import Zasnovnytsia from "../components/Zasnovnytsia.astro";
+import Likari from "../components/Likari.astro";
+import Vizyt from "../components/Vizyt.astro";
+import Vidguky from "../components/Vidguky.astro";
+import Faq from "../components/Faq.astro";
+import Kontakty from "../components/Kontakty.astro";
+import Footer from "../components/Footer.astro";
+import MobileBar from "../components/MobileBar.astro";
+import { contacts, faq } from "../data/clinic";
+
+const title = "Genesis Clinic — жіноча клініка в Кракові: гінекологія та естетична медицина";
+const description = "Гінекологія, естетична гінекологія та естетична медицина на вул. Długa 24 у Кракові. Запис до лікаря онлайн на ZnanyLekarz або телефоном.";
+
+// Schema.org (SEO-R003): MedicalClinic + FAQPage from the visible FAQ. openingHours waits for the client's confirmation (I-006).
+const clinicLd = {
+  "@context": "https://schema.org",
+  "@type": "MedicalClinic",
+  name: "Genesis Clinic",
+  telephone: "+48880717972",
+  email: contacts.email,
+  address: {
+    "@type": "PostalAddress",
+    streetAddress: "ul. Długa 24/LU4",
+    postalCode: "31-146",
+    addressLocality: "Kraków",
+    addressCountry: "PL",
+  },
+  hasMap: contacts.map,
+  sameAs: [contacts.instagram],
+  medicalSpecialty: ["Gynecologic", "Obstetric", "Dermatology", "PlasticSurgery", "Endocrine", "Radiography"],
+  paymentAccepted: "Cash, Credit Card, BLIK",
+  availableLanguage: ["pl", "en", "de", "uk"],
+};
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })),
+};
+---
+<Base lang="uk" title={title} description={description}>
+  <Fragment slot="head">
+    <script type="application/ld+json" set:html={JSON.stringify(clinicLd)} data-rec="SEO-R003" />
+    <script type="application/ld+json" set:html={JSON.stringify(faqLd)} data-rec="SEO-R003" />
+  </Fragment>
+  <Header slot="header" />
+  <Hero />
+  <Napriamy />
+  <Problema />
+  <Zasnovnytsia />
+  <Likari />
+  <Vizyt />
+  <Vidguky />
+  <Faq />
+  <Kontakty />
+  <Fragment slot="footer">
+    <Footer />
+    <MobileBar />
+  </Fragment>
+</Base>

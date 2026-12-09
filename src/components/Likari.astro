@@ -1,0 +1,138 @@
+---
+// Doctors standing on the same rose wall as the page. Groups behind tabs (all groups listed without scripting).
+import { Picture } from "astro:assets";
+import Section from "./Section.astro";
+import { doctorGroups, contacts } from "../data/clinic";
+---
+<Section id="likari" class="doctors surface-field" rec="R-008">
+  <div class="container">
+    <div class="head">
+      <h2 class="h-section">Лікарі приймають польською, англійською, німецькою та українською</h2>
+    </div>
+
+    <div class="tabs" role="tablist" aria-label="Напрями лікарів" hidden>
+      {doctorGroups.map((g, i) => (
+        <button class="tab" type="button" role="tab" id={`tab-${g.id}`} aria-controls={`panel-${g.id}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>{g.label}</button>
+      ))}
+    </div>
+
+    {doctorGroups.map((g) => {
+      const withPhoto = g.doctors.filter((d) => d.photo);
+      const without = g.doctors.filter((d) => !d.photo);
+      return (
+        <div class="panel" id={`panel-${g.id}`} role="region" aria-labelledby={`h-${g.id}`} data-group={g.id}>
+          <h3 class="group-title" id={`h-${g.id}`}>{g.label}</h3>
+          <ul class="rail" role="list" style={`--cols:${withPhoto.length % 4 === 0 ? 4 : 3}`}>
+            {withPhoto.map((d) => (
+              <li class="doc">
+                {d.photo && (
+                  <Picture src={d.photo} formats={["avif"]} fallbackFormat="webp" widths={[240, 360, 480]} sizes="(min-width: 60rem) 22vw, (min-width: 40rem) 36vw, 64vw" alt="" loading="lazy" decoding="async" data-rec="R-016" />
+                )}
+                <p class="doc-name">{d.name}</p>
+                <p class="doc-role">{d.role}</p>
+                {d.langs && <p class="doc-langs">Мови прийому: {d.langs}</p>}
+              </li>
+            ))}
+          </ul>
+          {without.length > 0 && (
+            <p class="also">Також приймає: {without.map((d) => `${d.name}, ${d.role.toLowerCase()}`).join("; ")}.</p>
+          )}
+        </div>
+      );
+    })}
+
+    <div class="book">
+      <a class="btn btn--primary" href={contacts.booking} target="_blank" rel="noopener" aria-label="Записатися на ZnanyLekarz (відкриється в новій вкладці)" data-rec="R-003">Записатися онлайн</a>
+      <p class="meta">До косметологів записують телефоном: <a class="link" href={contacts.phoneHref}>{contacts.phoneDisplay}</a></p>
+    </div>
+  </div>
+</Section>
+
+<script>
+  // Tabs (WAI-ARIA tabs pattern). Without scripting every group stays listed with its own heading.
+  const list = document.querySelector<HTMLElement>("#likari .tabs");
+  const tabs = list ? [...list.querySelectorAll<HTMLButtonElement>('[role="tab"]')] : [];
+  const panels = [...document.querySelectorAll<HTMLElement>("#likari .panel")];
+  if (list && tabs.length && panels.length) {
+    list.hidden = false;
+    panels.forEach((p, i) => {
+      p.setAttribute("role", "tabpanel");
+      p.setAttribute("aria-labelledby", tabs[i].id);
+      p.tabIndex = 0;
+      p.hidden = i !== 0;
+    });
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, j) => { t.setAttribute("aria-selected", String(i === j)); t.tabIndex = i === j ? 0 : -1; });
+      panels.forEach((p, j) => {
+        const show = i === j;
+        if (show && p.hidden) { p.hidden = false; p.classList.remove("is-in"); void p.offsetWidth; p.classList.add("is-in"); }
+        else if (!show) p.hidden = true;
+      });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(i));
+      t.addEventListener("keydown", (e) => {
+        const k = e.key;
+        let n = -1;
+        if (k === "ArrowRight") n = (i + 1) % tabs.length;
+        else if (k === "ArrowLeft") n = (i - 1 + tabs.length) % tabs.length;
+        else if (k === "Home") n = 0;
+        else if (k === "End") n = tabs.length - 1;
+        if (n >= 0) { e.preventDefault(); select(n, true); }
+      });
+    });
+    document.documentElement.classList.add("tabs-ready");
+  }
+</script>
+
+<style>
+  .doctors { padding-block: var(--space-2xl) var(--section-gap); border-top: var(--rule) solid var(--color-rule-field); }
+  .head { margin-bottom: var(--space-xl); }
+  .head .h-section { max-width: 24ch; }
+  .tabs {
+    display: flex; gap: var(--space-lg); overflow-x: auto; scrollbar-width: none;
+    margin-bottom: var(--space-xl); border-bottom: var(--rule) solid var(--color-rule-field);
+  }
+  .tabs[hidden] { display: none; }
+  .tab {
+    flex-shrink: 0; min-height: 44px; padding: 0; background: none; border: 0; border-bottom: 2px solid transparent;
+    font-family: var(--font-display); font-size: var(--text-ui); color: var(--color-text); white-space: nowrap; cursor: pointer;
+    margin-bottom: -1px;
+    transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  }
+  .tab[aria-selected="true"] { border-bottom-color: var(--color-accent); color: var(--color-accent); font-weight: var(--weight-bold); }
+  @media (hover: hover) { .tab:hover { color: var(--color-accent); } }
+
+  .panel { margin-bottom: var(--space-2xl); }
+  .panel:focus-visible { outline-offset: 8px; }
+  .group-title { font-size: var(--text-phrase); margin-bottom: var(--space-lg); }
+  :global(.tabs-ready) .group-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Phones: a rail per group, the next portrait cut by the edge; wider: a grid of four. */
+  .rail {
+    list-style: none; display: grid; grid-auto-flow: column; grid-auto-columns: 64%;
+    gap: var(--gutter); overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
+    padding-bottom: var(--space-xs);
+  }
+  .doc { scroll-snap-align: start; display: grid; gap: var(--space-2xs); align-content: start; min-width: 0; }
+  .doc :global(img) { width: 100%; height: auto; aspect-ratio: 3 / 4; object-fit: cover; border-radius: var(--radius-photo); margin-bottom: var(--space-sm); }
+  .doc-name { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-ui); line-height: 1.3; }
+  .doc-role { font-size: var(--text-ui); line-height: 1.4; }
+  .doc-langs { font-family: var(--font-display); font-size: var(--text-meta); color: var(--color-muted); }
+  .also { margin-top: var(--space-lg); max-width: 70ch; }
+  .book { display: grid; gap: var(--space-sm); justify-items: start; }
+  .book .btn { width: 100%; }
+  .book .meta { color: var(--color-muted); }
+
+  /* Motion 3: a new group crossfades in (220ms); instant under reduced motion. */
+  .panel:global(.is-in) { animation: crossfade var(--dur-short) var(--ease-out); }
+  @keyframes crossfade { from { opacity: 0; } }
+
+  @media (min-width: 30rem) { .book .btn { width: auto; } }
+  @media (min-width: 40rem) { .rail { grid-auto-columns: 36%; } }
+  @media (min-width: 60rem) {
+    .rail { grid-auto-flow: row; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); overflow: visible; row-gap: var(--space-xl); }
+    .rail[style*="--cols:3"] { max-width: 78%; }
+  }
+</style>

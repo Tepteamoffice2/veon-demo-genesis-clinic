@@ -1,0 +1,59 @@
+---
+// Founder and approach on the rose field: a short letter-like story (C-003, C-004) beside three real clinic photos.
+import { Picture } from "astro:assets";
+import Section from "./Section.astro";
+import FutureLink from "./FutureLink.astro";
+import Icon from "./Icon.astro";
+import { contacts } from "../data/clinic";
+import face from "../assets/img/clinic-face-procedure.webp";
+import lpg from "../assets/img/clinic-lpg.webp";
+import model from "../assets/img/clinic-consultation-model.webp";
+---
+<Section id="zasnovnytsia" class="founder surface-field" rec="R-003">
+  <div class="container grid">
+    <div class="text">
+      <h2 class="h-section">Клініка, яка виросла з Instagram lek. Marta Wójcik</h2>
+      <p>Усе почалося з того, що лікарка ділилася знаннями в Instagram. Після спеціалізації вона повернулася до Польщі у 2020 році, і з невеликої практики виросла клініка, де кожна пацієнтка почувається почутою.</p>
+      <p>У кожної пацієнтки є персональна опікунка, а до здоров’я й краси тут підходять цілісно.</p>
+      <p class="sign" lang="pl">U nas jesteś ważna. Zawsze.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href={contacts.bookingFounder} target="_blank" rel="noopener" aria-label="Записатися до lek. Marta Wójcik на ZnanyLekarz (відкриється в новій вкладці)" data-rec="R-003">Записатися до лікарки</a>
+        <a class="btn btn--secondary" href={contacts.instagram} target="_blank" rel="noopener" aria-label="Instagram клініки (відкриється в новій вкладці)">
+          <Icon name="instagram" size={18} /><span>Instagram</span>
+        </a>
+      </div>
+      <p class="more"><FutureLink>Детальніше про клініку</FutureLink></p>
+    </div>
+    <div class="photos" data-rec="R-016">
+      <Picture pictureAttributes={{ class: "p-big" }} src={face} formats={["avif"]} fallbackFormat="webp" widths={[400, 600, 800]} sizes="(min-width: 60rem) 30vw, 60vw" alt="Процедура естетичної медицини в кабінеті Genesis Clinic" loading="lazy" decoding="async" />
+      <Picture pictureAttributes={{ class: "p-small" }} src={lpg} formats={["avif"]} fallbackFormat="webp" widths={[300, 480]} sizes="(min-width: 60rem) 15vw, 40vw" alt="Апарат LPG для ендермології в клініці" loading="lazy" decoding="async" />
+      <Picture pictureAttributes={{ class: "p-square" }} src={model} formats={["avif"]} fallbackFormat="webp" widths={[300, 480]} sizes="(min-width: 60rem) 15vw, 40vw" alt="Анатомічна модель на консультації гінеколога" loading="lazy" decoding="async" />
+    </div>
+  </div>
+</Section>
+
+<style>
+  .founder { padding-block: var(--section-gap); }
+  .grid { display: grid; gap: var(--space-2xl); }
+  .text { display: grid; gap: var(--space-lg); align-content: start; }
+  .text > p:not(.sign):not(.more) { max-width: 52ch; }
+  .sign { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-phrase); letter-spacing: var(--tracking-head); line-height: 1.15; }
+  .actions { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+  .actions .btn { flex: 1 1 100%; }
+  .photos {
+    display: grid; gap: var(--space-sm);
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-rows: auto auto;
+  }
+  .photos :global(picture) { display: block; min-width: 0; }
+  .photos :global(img) { width: 100%; height: 100%; object-fit: cover; border-radius: var(--radius-photo); }
+  .photos :global(.p-big) { grid-row: 1 / 3; aspect-ratio: 2 / 3; }
+  .photos :global(.p-small) { aspect-ratio: 2 / 3; }
+  .photos :global(.p-square) { aspect-ratio: 1; align-self: end; }
+  @media (min-width: 30rem) { .actions .btn { flex: 0 0 auto; } }
+  @media (min-width: 60rem) {
+    .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: center; }
+    .text { grid-column: 1 / 6; }
+    .photos { grid-column: 7 / 13; gap: var(--gutter); }
+  }
+</style>

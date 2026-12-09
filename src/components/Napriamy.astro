@@ -1,0 +1,92 @@
+---
+// Lines of care as a menu: three main rows with «від … zł» and booking beside the price, then a dense list.
+import Section from "./Section.astro";
+import FutureLink from "./FutureLink.astro";
+import { mainLines, otherLines, contacts } from "../data/clinic";
+---
+<Section id="napriamy" rec="R-004" class="napriamy surface-paper">
+  <div class="container">
+    <div class="head">
+      <h2 class="h-section">Від цитології за 130&nbsp;zł до лабіопластики</h2>
+      <p class="lead">Ціни «від» за прайсом клініки. План і остаточну вартість лікар підбирає на консультації.</p>
+    </div>
+
+    <ul class="rows" role="list">
+      {mainLines.map((l) => (
+        <li class="row">
+          <div class="row-name">
+            <h3>{l.title}</h3>
+            <p class="meta" lang="pl">{l.pl}</p>
+          </div>
+          <p class="row-text">{l.text}</p>
+          <p class="row-price"><span class="from">від</span> <span class="num">{l.from}&nbsp;zł</span></p>
+          <a class="link row-book" href={contacts.booking} target="_blank" rel="noopener" aria-label={`Записатися: ${l.title}, ZnanyLekarz (відкриється в новій вкладці)`}>Записатися</a>
+        </li>
+      ))}
+    </ul>
+
+    <div class="more">
+      <h3 class="more-title">Також у клініці</h3>
+      <ul class="more-list" role="list">
+        {otherLines.map((o) => (
+          <li>
+            <span class="more-name">{o.title}</span>
+            {o.price && <span class="more-price">{o.price}</span>}
+          </li>
+        ))}
+      </ul>
+      <p class="more-all"><FutureLink>Усі послуги й ціни</FutureLink></p>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .napriamy { padding-block: var(--section-gap); }
+  .head { display: grid; gap: var(--space-md); margin-bottom: var(--space-xl); }
+  .rows { list-style: none; border-bottom: var(--rule) solid var(--color-rule); }
+  .row {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--space-sm) var(--space-lg);
+    grid-template-areas: "name name" "text text" "price book";
+    align-items: baseline;
+    padding-block: var(--space-lg);
+    border-top: var(--rule) solid var(--color-rule);
+  }
+  .row-name { grid-area: name; display: grid; gap: var(--space-2xs); }
+  .row-name h3 { font-size: var(--text-title); }
+  .row-text { grid-area: text; max-width: 60ch; }
+  .row-price { grid-area: price; font-family: var(--font-display); white-space: nowrap; }
+  .from { font-size: var(--text-ui); color: var(--color-muted); }
+  .num { font-size: var(--text-price); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-head); }
+  .row-book { grid-area: book; justify-self: end; white-space: nowrap; min-height: 44px; display: inline-flex; align-items: center; }
+
+  .more { margin-top: var(--space-2xl); display: grid; gap: var(--space-lg); }
+  .more-title { font-size: var(--text-phrase); }
+  .more-list { list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); column-gap: var(--space-2xl); }
+  .more-list li {
+    display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-md);
+    padding-block: var(--space-sm); border-bottom: var(--rule) solid var(--color-rule);
+  }
+  .more-name { min-width: 0; }
+  .more-price { font-family: var(--font-display); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+  @media (min-width: 48rem) {
+    .more-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (min-width: 60rem) {
+    .head { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: end; margin-bottom: var(--space-2xl); }
+    .head h2 { grid-column: 1 / 8; }
+    .head .lead { grid-column: 8 / 13; }
+    .row {
+      grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter);
+      grid-template-areas: none; padding-block: var(--space-xl);
+    }
+    .row-name { grid-area: auto; grid-column: 1 / 5; grid-row: 1 / 3; }
+    .row-text { grid-area: auto; grid-column: 5 / 9; grid-row: 1 / 3; }
+    .row-price { grid-area: auto; grid-column: 9 / 13; grid-row: 1; justify-self: end; }
+    .row-book { grid-area: auto; grid-column: 9 / 13; grid-row: 2; justify-self: end; align-self: start; }
+    .more { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); align-items: start; }
+    .more-title { grid-column: 1 / 4; }
+    .more-list { grid-column: 4 / 13; }
+    .more-all { grid-column: 4 / 13; }
+  }
+</style>

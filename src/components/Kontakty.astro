@@ -1,0 +1,65 @@
+---
+// How to find the entrance: the heading is the instruction; address, transport, hours; phone large; map; booking once more.
+import Section from "./Section.astro";
+import Icon from "./Icon.astro";
+import { contacts } from "../data/clinic";
+---
+<Section id="kontakty" class="contacts surface-field" rec="R-001,R-003">
+  <div class="container grid">
+    <h2 class="h-section">Вхід через Pasaż Długa 24, приміщення LU4</h2>
+    <dl class="facts">
+      <div>
+        <dt>Адреса</dt>
+        <dd>ul. Długa 24/LU4, 31-146 Kraków, район Stary Kleparz. Вхід через пасаж, поруч із салоном весільних суконь.</dd>
+      </div>
+      <div>
+        <dt>Як дістатися</dt>
+        <dd>Трамваї 2, 4, 18, 20, 24, 50 і автобуси 124, 152, 352, 424 до зупинки «Stary Kleparz». Від Kraków Główny близько 15 хвилин пішки.</dd>
+      </div>
+      <div>
+        <dt>Паркінг</dt>
+        <dd>Власного немає: платна зона A, охоронювані парковки на вул. Długa та św. Filipa, Galeria Krakowska.</dd>
+      </div>
+      <div>
+        <dt>Години роботи</dt>
+        <dd>Пн–Пт 8:00–20:00<br />Сб 10:00–15:00<br />Нд зачинено</dd>
+      </div>
+    </dl>
+    <div class="reach">
+      <a class="phone-big" href={contacts.phoneHref} data-rec="R-001">{contacts.phoneDisplay}</a>
+      <ul class="channels" role="list">
+        <li><a class="link" href={contacts.emailHref} data-rec="R-001">{contacts.email}</a></li>
+        <li><a class="link" href={contacts.instagram} target="_blank" rel="noopener" aria-label="Instagram @genesis.clinic.krakow (відкриється в новій вкладці)"><Icon name="instagram" size={18} />{contacts.instagramHandle}</a></li>
+        <li><a class="link" href={contacts.map} target="_blank" rel="noopener" aria-label="Відкрити на мапі (Google Maps, відкриється в новій вкладці)">Відкрити на мапі</a></li>
+      </ul>
+      <a class="btn btn--primary" href={contacts.booking} target="_blank" rel="noopener" aria-label="Записатися онлайн на ZnanyLekarz (відкриється в новій вкладці)" data-rec="R-003">Записатися онлайн</a>
+    </div>
+  </div>
+</Section>
+
+<style>
+  .contacts { padding-block: var(--section-gap); }
+  .grid { display: grid; gap: var(--space-xl); }
+  .h-section { max-width: 18ch; }
+  .facts { margin: 0; display: grid; gap: 0; }
+  .facts > div { display: grid; gap: var(--space-2xs); padding-block: var(--space-md); border-top: var(--rule) solid var(--color-rule-field); }
+  dt { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-meta); }
+  dd { margin: 0; max-width: 52ch; }
+  .reach { display: grid; gap: var(--space-lg); justify-items: start; align-content: start; }
+  .phone-big {
+    font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-title);
+    font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-head); text-decoration: none; white-space: nowrap;
+    transition: color var(--dur-micro) var(--ease-out);
+  }
+  @media (hover: hover) { .phone-big:hover { color: var(--color-accent); } }
+  .channels { list-style: none; display: grid; gap: var(--space-2xs); }
+  .channels .link { display: inline-flex; align-items: center; gap: var(--space-xs); min-height: 44px; overflow-wrap: anywhere; }
+  .reach .btn { width: 100%; }
+  @media (min-width: 30rem) { .reach .btn { width: auto; } }
+  @media (min-width: 60rem) {
+    .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); row-gap: var(--space-2xl); }
+    .h-section { grid-column: 1 / 9; }
+    .facts { grid-column: 1 / 8; }
+    .reach { grid-column: 9 / 13; }
+  }
+</style>

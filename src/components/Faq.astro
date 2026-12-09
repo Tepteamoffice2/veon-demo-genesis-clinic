@@ -1,0 +1,53 @@
+---
+// Practical questions with answers from the client's own FAQ. <details> works without scripting.
+import Section from "./Section.astro";
+import Icon from "./Icon.astro";
+import { faq } from "../data/clinic";
+---
+<Section id="faq" class="faq surface-paper">
+  <div class="container grid">
+    <div class="side">
+      <h2 class="h-section">Вхід, паркінг, оплата: коротко</h2>
+    </div>
+    <div class="list">
+      {faq.map((f, i) => (
+        <details class="item" name="faq" open={i === 0}>
+          <summary>
+            <span>{f.q}</span>
+            <Icon name="chevron" size={22} class="chev" />
+          </summary>
+          <div class="answer"><p>{f.a}</p></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</Section>
+
+<style>
+  .faq { padding-block: var(--space-2xl) var(--section-gap); }
+  .grid { display: grid; gap: var(--space-xl); padding-top: var(--space-xl); border-top: var(--rule) solid var(--color-rule); }
+  .list { border-bottom: var(--rule) solid var(--color-rule); }
+  .item { border-top: var(--rule) solid var(--color-rule); }
+  .item:first-child { border-top: 0; }
+  summary {
+    list-style: none; cursor: pointer;
+    display: flex; justify-content: space-between; align-items: center; gap: var(--space-md);
+    min-height: 56px; padding-block: var(--space-md);
+    font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-lead); line-height: 1.3;
+    transition: color var(--dur-micro) var(--ease-out);
+  }
+  summary::-webkit-details-marker { display: none; }
+  @media (hover: hover) { summary:hover { color: var(--color-accent); } }
+  summary :global(.chev) { flex-shrink: 0; transition: transform var(--dur-exit) var(--ease-in); }
+  .item[open] summary :global(.chev) { transform: rotate(180deg); transition: transform var(--dur-short) var(--ease-out); }
+  .answer { padding-bottom: var(--space-lg); max-width: 62ch; }
+  /* Motion 4: accordion, the answer fades in with a 4px rise (220ms); instant under reduced motion. */
+  .item[open] .answer { animation: open var(--dur-short) var(--ease-out); }
+  @keyframes open { from { opacity: 0; transform: translateY(-4px); } }
+  @media (min-width: 60rem) {
+    .grid { grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--gutter); }
+    .side { grid-column: 1 / 5; }
+    .side .h-section { position: sticky; top: calc(var(--header-h) + var(--space-xl)); }
+    .list { grid-column: 6 / 13; }
+  }
+</style>

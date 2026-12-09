@@ -1,0 +1,49 @@
+---
+// Phones only: «Записатися / Зателефонувати» bar after the hero, hidden again at «Контакти» and the footer.
+import Icon from "./Icon.astro";
+import { contacts } from "../data/clinic";
+---
+<div class="mobile-bar" data-rec="R-002" aria-hidden="true" inert>
+  <a class="btn btn--primary" href={contacts.booking} target="_blank" rel="noopener" aria-label="Записатися онлайн на ZnanyLekarz (відкриється в новій вкладці)">Записатися</a>
+  <a class="btn btn--secondary" href={contacts.phoneHref}><Icon name="phone" size={18} /><span>Зателефонувати</span></a>
+</div>
+
+<script>
+  const bar = document.querySelector<HTMLElement>(".mobile-bar");
+  const hero = document.getElementById("hero");
+  const ends = [document.getElementById("kontakty"), document.querySelector("footer")].filter(Boolean) as Element[];
+  if (bar && hero && "IntersectionObserver" in window) {
+    let pastHero = false;
+    const atEnd = new Set<Element>();
+    const update = () => {
+      const show = pastHero && atEnd.size === 0;
+      bar.classList.toggle("is-shown", show);
+      if (show) { bar.removeAttribute("inert"); bar.removeAttribute("aria-hidden"); }
+      else { bar.setAttribute("inert", ""); bar.setAttribute("aria-hidden", "true"); }
+    };
+    new IntersectionObserver(([e]) => {
+      pastHero = !e.isIntersecting && e.boundingClientRect.top < 0;
+      update();
+    }).observe(hero);
+    const endIo = new IntersectionObserver((entries) => {
+      for (const e of entries) { if (e.isIntersecting) atEnd.add(e.target); else atEnd.delete(e.target); }
+      update();
+    });
+    ends.forEach((el) => endIo.observe(el));
+  }
+</script>
+
+<style>
+  .mobile-bar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: var(--z-sticky);
+    display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--space-xs);
+    padding: var(--space-xs) var(--space-md) max(var(--space-xs), env(safe-area-inset-bottom));
+    background: var(--color-bg); border-top: var(--rule) solid var(--color-rule);
+    transform: translateY(110%);
+    transition: transform var(--dur-exit) var(--ease-in);
+  }
+  .mobile-bar .btn { padding-inline: var(--space-sm); }
+  /* Motion 5: the bar slides in (220ms); under reduced motion it simply appears. */
+  .mobile-bar:global(.is-shown) { transform: none; transition: transform var(--dur-short) var(--ease-out); }
+  @media (min-width: 60rem) { .mobile-bar { display: none; } }
+</style>

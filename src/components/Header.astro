@@ -1,0 +1,177 @@
+---
+// Sticky header: brand disc → #hero, five anchors, phone, «Записатися» (ZnanyLekarz). Under 60rem: disc · phone icon · book · menu.
+import { Image } from "astro:assets";
+import Icon from "./Icon.astro";
+import logo from "../assets/img/logo-genesis-clinic.webp";
+import { contacts } from "../data/clinic";
+
+const anchors = [
+  { href: "#napriamy", label: "Напрями" },
+  { href: "#likari", label: "Лікарі" },
+  { href: "#vizyt", label: "Перший візит" },
+  { href: "#faq", label: "Питання" },
+  { href: "#kontakty", label: "Контакти" },
+];
+---
+<header class="site-header" data-rec="R-002">
+  <div class="container bar">
+    <a class="brand" href="#hero" aria-label="Genesis Clinic, на початок сторінки">
+      <span class="disc"><Image src={logo} alt="" width={40} height={40} loading="eager" /></span>
+      <span class="brand-name">Genesis Clinic</span>
+    </a>
+    <nav class="nav" aria-label="Розділи сторінки">
+      <ul>
+        {anchors.map((a) => <li><a class="nav-link" href={a.href}>{a.label}</a></li>)}
+      </ul>
+    </nav>
+    <div class="actions">
+      <a class="phone" href={contacts.phoneHref} aria-label={`Зателефонувати ${contacts.phoneDisplay}`} data-rec="R-001">
+        <Icon name="phone" size={20} />
+        <span class="phone-text">{contacts.phoneDisplay}</span>
+      </a>
+      <a class="btn btn--primary btn--sm" href={contacts.booking} target="_blank" rel="noopener" aria-label="Записатися на ZnanyLekarz (відкриється в новій вкладці)" data-rec="R-003">Записатися</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu">
+        <Icon name="menu" size={24} class="i-open" />
+        <Icon name="close" size={24} class="i-close" />
+        <span class="visually-hidden">Меню</span>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobile-menu" hidden>
+    <nav class="container" aria-label="Меню">
+      <ul class="m-list">
+        {anchors.map((a) => <li><a class="m-link" href={a.href}>{a.label}</a></li>)}
+      </ul>
+      <div class="m-meta">
+        <p>вул. Długa 24, вхід через Pasaż Długa 24, приміщення LU4, Kraków</p>
+        <a class="link" href={contacts.instagram} target="_blank" rel="noopener">Instagram<span class="visually-hidden"> (відкриється в новій вкладці)</span></a>
+      </div>
+    </nav>
+  </div>
+</header>
+
+<script>
+  const btn = document.querySelector<HTMLButtonElement>(".menu-btn");
+  const menu = document.getElementById("mobile-menu");
+  if (btn && menu) {
+    const setOpen = (open: boolean) => {
+      btn.setAttribute("aria-expanded", String(open));
+      menu.hidden = !open;
+      document.documentElement.classList.toggle("menu-open", open);
+      if (open) menu.querySelector<HTMLAnchorElement>("a")?.focus();
+    };
+    btn.addEventListener("click", () => setOpen(btn.getAttribute("aria-expanded") !== "true"));
+    menu.addEventListener("click", (e) => {
+      const a = (e.target as HTMLElement).closest<HTMLAnchorElement>("a");
+      if (!a) return;
+      const id = a.getAttribute("href")?.startsWith("#") ? a.hash.slice(1) : "";
+      const target = id ? document.getElementById(id) : null;
+      setOpen(false);
+      // Scroll after the menu has closed and the page is scrollable again (overflow lock removed).
+      if (target) {
+        e.preventDefault();
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+          history.pushState(null, "", `#${id}`);
+        });
+      }
+    });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && !menu.hidden) { setOpen(false); btn.focus(); }
+    });
+    window.matchMedia("(min-width: 60rem)").addEventListener("change", (m) => { if (m.matches) setOpen(false); });
+  }
+  // Active anchor: the section in view marks its nav link (accent).
+  const links = new Map<string, HTMLAnchorElement>();
+  document.querySelectorAll<HTMLAnchorElement>(".nav-link").forEach((a) => links.set(a.hash.slice(1), a));
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const a = links.get(e.target.id);
+        if (!a) continue;
+        if (e.isIntersecting) { links.forEach((l) => l.removeAttribute("aria-current")); a.setAttribute("aria-current", "location"); }
+        else if (a.hasAttribute("aria-current")) a.removeAttribute("aria-current");
+      }
+    }, { rootMargin: "-45% 0px -50% 0px" });
+    links.forEach((_, id) => { const s = document.getElementById(id); if (s) io.observe(s); });
+  }
+</script>
+
+<style>
+  .site-header {
+    position: sticky; top: 0; z-index: var(--z-nav);
+    background: var(--color-bg);
+    border-bottom: var(--rule) solid var(--color-rule);
+  }
+  .bar {
+    height: var(--header-h);
+    display: flex; align-items: center; gap: var(--space-md);
+  }
+  .brand { display: inline-flex; align-items: center; gap: var(--space-sm); text-decoration: none; flex-shrink: 0; min-height: 44px; }
+  .disc {
+    display: grid; place-items: center;
+    width: 44px; height: 44px; border-radius: 50%;
+    background: var(--color-brand);
+  }
+  .disc img { width: 40px; height: 40px; }
+  .brand-name { font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-ui); letter-spacing: var(--tracking-head); white-space: nowrap; display: none; }
+  .nav { display: none; }
+  .nav ul { display: flex; gap: var(--space-lg); list-style: none; }
+  .nav-link {
+    font-family: var(--font-display); font-size: var(--text-ui); text-decoration: none; white-space: nowrap;
+    padding-block: var(--space-xs); border-bottom: 2px solid transparent;
+    transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+  }
+  .nav-link[aria-current] { color: var(--color-accent); border-bottom-color: var(--color-accent); }
+  @media (hover: hover) { .nav-link:hover { color: var(--color-accent); } }
+  .actions { margin-left: auto; display: flex; align-items: center; gap: var(--space-xs); }
+  .phone {
+    display: inline-flex; align-items: center; justify-content: center; gap: var(--space-xs);
+    min-width: 44px; min-height: 44px;
+    font-family: var(--font-display); font-weight: var(--weight-bold); font-variant-numeric: tabular-nums;
+    text-decoration: none; white-space: nowrap;
+    transition: color var(--dur-micro) var(--ease-out);
+  }
+  @media (hover: hover) { .phone:hover { color: var(--color-accent); } }
+  .phone-text { display: none; }
+  .menu-btn {
+    display: inline-grid; place-items: center; width: 44px; height: 44px;
+    border: 0; background: transparent; color: var(--color-text); cursor: pointer; border-radius: var(--radius);
+  }
+  .menu-btn :global(.i-close) { display: none; }
+  .menu-btn[aria-expanded="true"] :global(.i-open) { display: none; }
+  .menu-btn[aria-expanded="true"] :global(.i-close) { display: block; }
+  /* Without scripting the menu button cannot work: hide it, the page stays readable by scrolling. */
+  :global(html:not(.js)) .menu-btn { display: none; }
+
+  .mobile-menu {
+    position: fixed; inset: var(--header-h) 0 0 0; z-index: var(--z-nav);
+    background: var(--color-bg); overflow-y: auto;
+    padding-block: var(--space-xl);
+  }
+  .mobile-menu[hidden] { display: none; }
+  .m-list { list-style: none; display: grid; }
+  .m-link {
+    display: block; padding-block: var(--space-sm);
+    font-family: var(--font-display); font-weight: var(--weight-bold); font-size: var(--text-title); letter-spacing: var(--tracking-head);
+    text-decoration: none; border-bottom: var(--rule) solid var(--color-rule);
+  }
+  .m-meta { margin-top: var(--space-xl); display: grid; gap: var(--space-md); color: var(--color-muted); }
+  .m-meta .link { min-height: 44px; display: inline-flex; align-items: center; justify-self: start; }
+  :global(html.menu-open) { overflow: hidden; }
+
+  @media (min-width: 26rem) { .brand-name { display: inline; } }
+  @media (max-width: 26rem) { .bar { gap: var(--space-xs); } }
+  @media (min-width: 60rem) {
+    .nav { display: block; margin-inline: auto; }
+    .actions { margin-left: 0; gap: var(--space-md); }
+    .menu-btn { display: none !important; }
+    .disc { width: 48px; height: 48px; }
+    .brand-name { display: none; }
+  }
+  @media (min-width: 75rem) {
+    .phone-text { display: inline; }
+    .phone :global(svg) { display: none; }
+    .brand-name { display: inline; }
+  }
+</style>

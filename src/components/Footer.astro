@@ -1,0 +1,43 @@
+---
+// Light one/two-line footer: emblem → #hero, contacts, Instagram, future pages as FutureLink.
+import { Image } from "astro:assets";
+import FutureLink from "./FutureLink.astro";
+import logo from "../assets/img/logo-genesis-clinic.webp";
+import { contacts } from "../data/clinic";
+const future = ["Послуги", "Ціни", "Лікарі", "Про клініку", "Регламент", "Політика конфіденційності"];
+---
+<footer class="site-footer">
+  <div class="container row">
+    <a class="brand" href="#hero" aria-label="Genesis Clinic, на початок сторінки">
+      <span class="disc"><Image src={logo} alt="" width={36} height={36} loading="lazy" /></span>
+    </a>
+    <ul class="contacts" role="list">
+      <li><a href={contacts.phoneHref}>{contacts.phoneDisplay}</a></li>
+      <li><a href={contacts.emailHref}>{contacts.email}</a></li>
+      <li><a href={contacts.instagram} target="_blank" rel="noopener" aria-label="Instagram (відкриється в новій вкладці)">Instagram</a></li>
+    </ul>
+    <nav class="future" aria-label="Інші розділи">
+      <ul role="list">
+        {future.map((f) => <li><FutureLink>{f}</FutureLink></li>)}
+      </ul>
+    </nav>
+    <p class="copy">© Genesis Clinic, Kraków</p>
+  </div>
+</footer>
+
+<style>
+  .site-footer { padding-block: var(--space-xl); border-top: var(--rule) solid var(--color-rule); font-family: var(--font-display); font-size: var(--text-meta); }
+  .row { display: grid; gap: var(--space-lg); align-items: center; }
+  .brand { display: inline-flex; min-height: 44px; align-items: center; justify-self: start; }
+  .disc { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: var(--color-brand); }
+  .disc img { width: 36px; height: 36px; }
+  ul { list-style: none; display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); }
+  .contacts a { text-decoration: none; min-height: 44px; display: inline-flex; align-items: center; }
+  @media (hover: hover) { .contacts a:hover { color: var(--color-accent); text-decoration: underline; } }
+  .future li { min-height: 44px; display: inline-flex; align-items: center; }
+  .copy { color: var(--color-muted); }
+  @media (min-width: 60rem) {
+    .row { grid-template-columns: auto auto 1fr auto; column-gap: var(--space-xl); }
+    .future ul { justify-content: flex-end; }
+  }
+</style>
